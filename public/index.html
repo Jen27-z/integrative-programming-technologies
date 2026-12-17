@@ -34,13 +34,30 @@
       <div class="create-post">
         <h2>Create a post</h2>
 
-        <textarea
-            id="post-content"
-            placeholder="What's happening?"
-            rows="3"
-        ></textarea>
+<textarea
+    id="post-content"
+    placeholder="What's happening?"
+    rows="3"
+></textarea>
 
-        <button id="create-post-button" type="button">Post</button>
+<div class="post-location">
+  <label for="post-location-input">Add a location (optional)</label>
+
+  <input
+    type="text"
+    id="post-location-input"
+    placeholder="Search for a place or address"
+  >
+
+  <button type="button" id="search-location-button">
+    Search Location
+  </button>
+
+  <div id="location-search-results"></div>
+  <p id="selected-location"></p>
+</div>
+
+<button id="create-post-button" type="button">Post</button>
       </div>
 
       <h2 class="feed-title">Your Feed</h2>

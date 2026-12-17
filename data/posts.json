@@ -1,41 +1,280 @@
 [
-  {
-    "id": 1,
-    "author": "Jamie Lee",
-    "username": "@jamie",
-    "content": "Just finished working on my web project. Finally! 🎉",
-    "image": "images/cat-rawr.png",
-    "likes": 3,
-    "likedBy": [],
-    "comments": [
-      {
-        "id": 101,
-        "author": "Sam Rivera",
-        "username": "@samr",
-        "content": "Congrats! That feeling when it finally works. 😄"
-      },
-      {
-        "id": 1797250080573,
-        "author": "Jenn Tan",
-        "username": "@mikas",
-        "content": "cutie"
-      }
-    ]
-  },
-  {
-    "id": 2,
-    "author": "Sam Rivera",
-    "username": "@samr",
-    "content": "Has anyone taken Cloud Computing already? What should I expect from the course?",
-    "likes": 5,
-    "likedBy": [],
-    "comments": [
-      {
-        "id": 102,
-        "author": "Jamie Lee",
-        "username": "@jamie",
-        "content": "I took it already! There are lots of hands-on activities, so keep up with the weekly work."
-      }
-    ]
-  }
+    {
+        "id":  1797489820449,
+        "author":  "Jenn Tan Portea",
+        "username":  "@mikas",
+        "content":  "hi it works finally it shows",
+        "location":  {
+                         "label":  "Cuenca, Batangas, Philippines",
+                         "latitude":  13.9007178,
+                         "longitude":  121.0500822
+                     },
+        "likes":  1,
+        "likedBy":  [
+                        "@mikas"
+                    ],
+        "comments":  [
+                         {
+                             "id":  1797492490337,
+                             "author":  "Jenn Tan Portea",
+                             "username":  "@mikas",
+                             "content":  "Testing comment from PowerShell"
+                         },
+                         {
+                             "id":  1797492518190,
+                             "author":  "Jenn Tan Portea",
+                             "username":  "@mikas",
+                             "content":  "nice"
+                         },
+                         {
+                             "id":  1797492559940,
+                             "author":  "Jenn Tan Portea",
+                             "username":  "@mikas",
+                             "content":  "finally"
+                         }
+                     ]
+    },
+    {
+        "id":  1797489585372,
+        "author":  "Jenn Tan Portea",
+        "username":  "@mikas",
+        "content":  "test",
+        "location":  {
+                         "label":  "Cuenca, Batangas, Philippines",
+                         "latitude":  13.9007178,
+                         "longitude":  121.0500822
+                     },
+        "likes":  0,
+        "likedBy":  [
+
+                    ],
+        "comments":  [
+
+                     ]
+    },
+    {
+        "id":  1797428761263,
+        "author":  "Jenn Tan Portea",
+        "username":  "@mikas",
+        "content":  "hi test again",
+        "likes":  0,
+        "likedBy":  [
+
+                    ],
+        "comments":  [
+
+                     ]
+    },
+    {
+        "id":  1797409502766,
+        "author":  "Jenn Tan Portea",
+        "username":  "@mikas",
+        "content":  "eyyy",
+        "likes":  0,
+        "likedBy":  [
+
+                    ],
+        "comments":  [
+
+                     ]
+    },
+    {
+        "id":  1797408136642,
+        "author":  "Jenn Tan",
+        "username":  "@mikas",
+        "content":  "test again",
+        "likes":  0,
+        "likedBy":  [
+
+                    ],
+        "comments":  [
+
+                     ]
+    },
+    {
+        "id":  1797408088744,
+        "author":  "Jenn Tan",
+        "username":  "@mikas",
+        "content":  "please",
+        "likes":  0,
+        "likedBy":  [
+
+                    ],
+        "comments":  [
+
+                     ]
+    },
+    {
+        "id":  1797407410199,
+        "author":  "Jenn Tan",
+        "username":  "@mikas",
+        "content":  "Testing location debug",
+        "likes":  0,
+        "likedBy":  [
+
+                    ],
+        "comments":  [
+
+                     ]
+    },
+    {
+        "id":  1797407210715,
+        "author":  "Jenn Tan",
+        "username":  "@mikas",
+        "content":  "Testing selected location.",
+        "likes":  0,
+        "likedBy":  [
+
+                    ],
+        "comments":  [
+
+                     ]
+    },
+    {
+        "id":  1797407108421,
+        "author":  "Jenn Tan",
+        "username":  "@mikas",
+        "content":  "Testing location feature after restart.",
+        "likes":  0,
+        "likedBy":  [
+
+                    ],
+        "comments":  [
+
+                     ]
+    },
+    {
+        "id":  1797406920815,
+        "author":  "Jenn Tan",
+        "username":  "@mikas",
+        "content":  "test 4",
+        "likes":  0,
+        "likedBy":  [
+
+                    ],
+        "comments":  [
+
+                     ]
+    },
+    {
+        "id":  1797406802504,
+        "author":  "Jenn Tan",
+        "username":  "@mikas",
+        "content":  "test 3",
+        "likes":  0,
+        "likedBy":  [
+
+                    ],
+        "comments":  [
+
+                     ]
+    },
+    {
+        "id":  1797406635652,
+        "author":  "Jenn Tan",
+        "username":  "@mikas",
+        "content":  "test 2",
+        "likes":  0,
+        "likedBy":  [
+
+                    ],
+        "comments":  [
+
+                     ]
+    },
+    {
+        "id":  1797406610340,
+        "author":  "Jenn Tan",
+        "username":  "@mikas",
+        "content":  "test 1",
+        "likes":  0,
+        "likedBy":  [
+
+                    ],
+        "comments":  [
+
+                     ]
+    },
+    {
+        "id":  1797406541883,
+        "author":  "Jenn Tan",
+        "username":  "@mikas",
+        "content":  "testing",
+        "likes":  0,
+        "likedBy":  [
+
+                    ],
+        "comments":  [
+
+                     ]
+    },
+    {
+        "id":  1797406298638,
+        "author":  "Jenn Tan",
+        "username":  "@mikas",
+        "content":  "ey",
+        "likes":  0,
+        "likedBy":  [
+
+                    ],
+        "comments":  [
+
+                     ]
+    },
+    {
+        "id":  1797405591305,
+        "author":  "Jenn Tan",
+        "username":  "@mikas",
+        "content":  "Testing my location-aware post!",
+        "likes":  0,
+        "likedBy":  [
+
+                    ],
+        "comments":  [
+
+                     ]
+    },
+    {
+        "id":  1,
+        "author":  "Jamie Lee",
+        "username":  "@jamie",
+        "content":  "Just finished working on my web project. Finally! ðŸŽ‰",
+        "image":  "images/cat-rawr.png",
+        "likes":  4,
+        "likedBy":  [
+                        "@mikas"
+                    ],
+        "comments":  [
+                         {
+                             "id":  101,
+                             "author":  "Sam Rivera",
+                             "username":  "@samr",
+                             "content":  "Congrats! That feeling when it finally works. ðŸ˜„"
+                         },
+                         {
+                             "id":  1797250080573,
+                             "author":  "Jenn Tan",
+                             "username":  "@mikas",
+                             "content":  "cutie"
+                         }
+                     ]
+    },
+    {
+        "id":  2,
+        "author":  "Sam Rivera",
+        "username":  "@samr",
+        "content":  "Has anyone taken Cloud Computing already? What should I expect from the course?",
+        "likes":  6,
+        "likedBy":  [
+                        "@mikas"
+                    ],
+        "comments":  [
+                         {
+                             "id":  102,
+                             "author":  "Jamie Lee",
+                             "username":  "@jamie",
+                             "content":  "I took it already! There are lots of hands-on activities, so keep up with the weekly work."
+                         }
+                     ]
+    }
 ]

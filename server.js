@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
@@ -7,6 +9,54 @@ const PORT = 3000;
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
+
+app.get("/api/locations/search", async (req, res) => {
+  const searchText =
+    typeof req.query.text === "string"
+      ? req.query.text.trim()
+      : "";
+
+  if (!searchText) {
+    return res.status(400).json({
+      message: "Location search text is required."
+    });
+  }
+
+  const apiKey = process.env.GEOAPIFY_API_KEY;
+
+  if (!apiKey) {
+    return res.status(500).json({
+      message: "Geoapify API key is not configured."
+    });
+  }
+
+  try {
+    const geoapifyURL = new URL(
+      "https://api.geoapify.com/v1/geocode/search"
+    );
+
+    geoapifyURL.searchParams.set("text", searchText);
+    geoapifyURL.searchParams.set("apiKey", apiKey);
+
+    const response = await fetch(geoapifyURL);
+    const data = await response.json();
+
+    if (!response.ok) {
+      return res.status(502).json({
+        message: "Geoapify location search failed."
+      });
+    }
+
+    res.json(data);
+
+  } catch (error) {
+    console.error("Geoapify search error:", error);
+
+    res.status(502).json({
+      message: "Unable to connect to Geoapify."
+    });
+  }
+});
 
 app.get("/api/posts", (req, res) => {
   const postsPath = path.join(__dirname, "data", "posts.json");
@@ -117,12 +167,13 @@ app.put("/api/users/:username", (req, res) => {
       JSON.stringify(users, null, 2),
       "utf8",
       (writeError) => {
-        if (writeError) {
-          return res.status(500).json({
-            message: "Unable to update profile."
-          });
-        }
+       if (writeError) {
+  console.error("COMMENT SAVE ERROR:", writeError);
 
+  return res.status(500).json({
+    message: "Unable to save comment."
+  });
+}
         res.json(user);
       }
     );
@@ -130,15 +181,38 @@ app.put("/api/users/:username", (req, res) => {
 });
 
 app.post("/api/posts", (req, res) => {
+console.log("POST BODY:", req.body);
   const postsPath = path.join(__dirname, "data", "posts.json");
   const usersPath = path.join(__dirname, "data", "users.json");
   const content = req.body.content?.trim();
+  const location = req.body.location ?? null;
 
   if (!content) {
     return res.status(400).json({
       message: "Post content is required."
     });
   }
+
+  if (
+    location !== null &&
+    (
+      typeof location !== "object" ||
+      Array.isArray(location) ||
+      typeof location.label !== "string" ||
+      !location.label.trim() ||
+      !Number.isFinite(location.latitude) ||
+      !Number.isFinite(location.longitude) ||
+      location.latitude < -90 ||
+      location.latitude > 90 ||
+      location.longitude < -180 ||
+      location.longitude > 180
+    )
+  ) {
+    return res.status(400).json({
+      message: "Invalid location information."
+    });
+  }
+
 
   fs.readFile(usersPath, "utf8", (userError, userData) => {
     if (userError) {
@@ -168,15 +242,16 @@ app.post("/api/posts", (req, res) => {
 
       const posts = JSON.parse(data);
 
-      const newPost = {
-        id: Date.now(),
-        author: currentUser.name,
-        username: currentUser.username,
-        content: content,
-        likes: 0,
-        likedBy: [],
-        comments: []
-      };
+const newPost = {
+  id: Date.now(),
+  author: currentUser.name,
+  username: currentUser.username,
+  content: content,
+  location: location,
+  likes: 0,
+  likedBy: [],
+  comments: []
+};
 
       posts.unshift(newPost);
 
@@ -251,12 +326,34 @@ app.put("/api/posts/:id", (req, res) => {
   const postsPath = path.join(__dirname, "data", "posts.json");
   const postId = Number(req.params.id);
   const content = req.body.content?.trim();
+const location = req.body.location ?? null;
 
   if (!content) {
     return res.status(400).json({
       message: "Post content is required."
     });
   }
+if (
+  location !== null &&
+  (
+    typeof location !== "object" ||
+    Array.isArray(location) ||
+    typeof location.label !== "string" ||
+    !location.label.trim() ||
+    typeof location.latitude !== "number" ||
+    !Number.isFinite(location.latitude) ||
+    location.latitude < -90 ||
+    location.latitude > 90 ||
+    typeof location.longitude !== "number" ||
+    !Number.isFinite(location.longitude) ||
+    location.longitude < -180 ||
+    location.longitude > 180
+  )
+) {
+  return res.status(400).json({
+    message: "Invalid location information."
+  });
+}
 
   fs.readFile(postsPath, "utf8", (readError, data) => {
     if (readError) {
@@ -366,7 +463,6 @@ app.post("/api/posts/:id/comments", (req, res) => {
       message: "Comment content is required."
     });
   }
-
   fs.readFile(usersPath, "utf8", (userError, userData) => {
     if (userError) {
       return res.status(500).json({
@@ -415,20 +511,22 @@ app.post("/api/posts/:id/comments", (req, res) => {
 
       post.comments.push(newComment);
 
-      fs.writeFile(
-        postsPath,
-        JSON.stringify(posts, null, 2),
-        "utf8",
-        (writeError) => {
-          if (writeError) {
-            return res.status(500).json({
-              message: "Unable to save comment."
-            });
-          }
+   fs.writeFile(
+  postsPath,
+  JSON.stringify(posts, null, 2),
+  "utf8",
+  (writeError) => {
+    if (writeError) {
+      console.error("COMMENT SAVE ERROR:", writeError);
 
-          res.status(201).json(newComment);
-        }
-      );
+      return res.status(500).json({
+        message: "Unable to save comment."
+      });
+    }
+
+    res.status(201).json(newComment);
+  }
+);
     });
   });
 });

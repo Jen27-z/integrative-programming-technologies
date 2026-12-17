@@ -1,6 +1,14 @@
+
 const postList = document.querySelector("#post-list");
 const postContent = document.querySelector("#post-content");
 const createPostButton = document.querySelector("#create-post-button");
+
+const postLocationInput = document.querySelector("#post-location-input");
+const searchLocationButton = document.querySelector("#search-location-button");
+const locationSearchResults = document.querySelector("#location-search-results");
+const selectedLocationDisplay = document.querySelector("#selected-location");
+
+let selectedLocation = null;
 
 const sidebarAvatar = document.querySelector("#sidebar-avatar");
 const sidebarName = document.querySelector("#sidebar-name");
@@ -33,6 +41,35 @@ const cancelProfileEdit = document.querySelector("#cancel-profile-edit");
 let editingPostId = null;
 
 
+// ADAPT AND VALIDATE GEOAPIFY LOCATION
+
+function adaptGeoapifyLocation(feature) {
+  const properties = feature?.properties;
+
+  if (
+    !properties ||
+    typeof properties.formatted !== "string" ||
+    !properties.formatted.trim() ||
+    typeof properties.lat !== "number" ||
+    !Number.isFinite(properties.lat) ||
+    properties.lat < -90 ||
+    properties.lat > 90 ||
+    typeof properties.lon !== "number" ||
+    !Number.isFinite(properties.lon) ||
+    properties.lon < -180 ||
+    properties.lon > 180
+  ) {
+    throw new Error("Invalid geographic information.");
+  }
+
+  return {
+    label: properties.formatted.trim(),
+    latitude: properties.lat,
+    longitude: properties.lon
+  };
+}
+
+
 // DISPLAY POSTS
 
 function displayPosts(posts) {
@@ -53,42 +90,48 @@ function displayPosts(posts) {
             type="button"
             class="user-link"
             data-username="${post.username}"
-        >
+          >
             ${post.author}
-        </button>
-        <span>${post.username}</span>
+          </button>
+          <span>${post.username}</span>
         </div>
       </div>
 
       <p class="post-content">${post.content}</p>
 
       ${
-         post.image
-            ? `
+        post.location?.label
+          ? `<p class="post-location-display">📍 ${post.location.label}</p>`
+          : ""
+      }
+
+      ${
+        post.image
+          ? `
             <img
-                class="post-image"
-                src="${post.image}"
-                alt="Image shared with this post"
+              class="post-image"
+              src="${post.image}"
+              alt="Image shared with this post"
             >
-        `
-        : ""
-    }
+          `
+          : ""
+      }
 
       <div class="post-actions">
         <button
-            type="button"
-            class="like-post"
-            data-id="${post.id}"
+          type="button"
+          class="like-post"
+          data-id="${post.id}"
         >
-            ${post.likedBy?.includes("@mikas") ? "♥" : "♡"} ${post.likes}
+          ${post.likedBy?.includes("@mikas") ? "♥" : "♡"} ${post.likes}
         </button>
 
         <button
-            type="button"
-            class="comment-post"
-            data-id="${post.id}"
+          type="button"
+          class="comment-post"
+          data-id="${post.id}"
         >
-            Comment
+          Comment
         </button>
 
         ${
@@ -114,35 +157,35 @@ function displayPosts(posts) {
         }
       </div>
 
-        <div class="comments">
+      <div class="comments">
         ${(post.comments || [])
-            .map(
+          .map(
             (comment) => `
-                <div class="comment">
+              <div class="comment">
                 <strong>${comment.author}</strong>
                 <span>${comment.username}</span>
                 <p>${comment.content}</p>
-                </div>
+              </div>
             `
-            )
-            .join("")}
-        </div>
+          )
+          .join("")}
+      </div>
 
-        <div class="comment-form" id="comment-form-${post.id}">
-            <input
-                type="text"
-                class="comment-input"
-                placeholder="Write a comment..."
-            >
+      <div class="comment-form" id="comment-form-${post.id}">
+        <input
+          type="text"
+          class="comment-input"
+          placeholder="Write a comment..."
+        >
 
         <button
-            type="button"
-            class="submit-comment"
-            data-id="${post.id}"
+          type="button"
+          class="submit-comment"
+          data-id="${post.id}"
         >
-            Add Comment
+          Add Comment
         </button>
-    </div>
+      </div>
     `;
 
     postList.appendChild(postElement);
@@ -155,6 +198,11 @@ function displayPosts(posts) {
 async function loadPosts() {
   try {
     const response = await fetch("/api/posts");
+
+    if (!response.ok) {
+      throw new Error("Unable to load posts.");
+    }
+
     const posts = await response.json();
 
     displayPosts(posts);
@@ -192,35 +240,147 @@ createPostButton.addEventListener("click", async () => {
 
       editingPostId = null;
       createPostButton.textContent = "Post";
+
     } else {
+      const postData = {
+        content: content,
+        location: selectedLocation
+      };
+
+      console.log("LOCATION BEING SENT:", postData.location);
+
       const response = await fetch("/api/posts", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({
-          content: content
-        })
+        body: JSON.stringify(postData)
       });
 
       if (!response.ok) {
-        throw new Error("Unable to create post.");
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Unable to create post.");
       }
+
+      selectedLocation = null;
+      postLocationInput.value = "";
+      selectedLocationDisplay.textContent = "";
+      locationSearchResults.replaceChildren();
     }
 
     postContent.value = "";
     await loadPosts();
+
   } catch (error) {
-    console.error(error);
+    console.error("Post error:", error);
+    alert(error.message);
   }
 });
 
 
-// EDIT OR DELETE A POST
+// SEARCH FOR LOCATIONS
+
+searchLocationButton.addEventListener("click", async () => {
+  const location = postLocationInput.value.trim();
+
+  selectedLocation = null;
+  selectedLocationDisplay.textContent = "";
+  locationSearchResults.replaceChildren();
+
+  if (!location) {
+    locationSearchResults.textContent = "Enter a place to search.";
+    return;
+  }
+
+  locationSearchResults.textContent = "Searching...";
+
+  try {
+    const response = await fetch(
+      `/api/locations/search?text=${encodeURIComponent(location)}`
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error("Location search failed.");
+    }
+
+    const features = data.features || [];
+
+    locationSearchResults.replaceChildren();
+
+    if (features.length === 0) {
+      locationSearchResults.textContent = "No locations found.";
+      return;
+    }
+
+    locationSearchResults._locations = features;
+
+    features.forEach((feature, index) => {
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.classList.add("location-result");
+      button.textContent = feature.properties.formatted;
+      button.dataset.index = index;
+
+      locationSearchResults.appendChild(button);
+    });
+
+  } catch (error) {
+    console.error(error);
+    locationSearchResults.textContent = "Unable to search locations.";
+  }
+});
+
+
+// SELECT A LOCATION
+
+locationSearchResults.addEventListener("click", (event) => {
+  const button = event.target.closest(".location-result");
+
+  if (!button) {
+    return;
+  }
+
+  const feature =
+    locationSearchResults._locations?.[Number(button.dataset.index)];
+
+  if (!feature) {
+    return;
+  }
+
+  try {
+    selectedLocation = adaptGeoapifyLocation(feature);
+
+    postLocationInput.value = selectedLocation.label;
+
+    selectedLocationDisplay.textContent =
+      `Selected: ${selectedLocation.label}`;
+
+  } catch (error) {
+    selectedLocation = null;
+
+    selectedLocationDisplay.textContent =
+      "This location does not contain usable geographic information.";
+  }
+});
+
+
+// CLEAR OLD SELECTION WHEN INPUT CHANGES
+
+postLocationInput.addEventListener("input", () => {
+  selectedLocation = null;
+  selectedLocationDisplay.textContent = "";
+  locationSearchResults.replaceChildren();
+});
+
+
+// POST INTERACTIONS
 
 postList.addEventListener("click", async (event) => {
 
-      // VIEW USER PROFILE
+  // VIEW USER PROFILE
 
   if (event.target.classList.contains("user-link")) {
     const username = event.target.dataset.username;
@@ -232,6 +392,7 @@ postList.addEventListener("click", async (event) => {
 
     return;
   }
+
 
   // LIKE
 
@@ -248,6 +409,7 @@ postList.addEventListener("click", async (event) => {
       }
 
       await loadPosts();
+
     } catch (error) {
       console.error(error);
     }
@@ -260,6 +422,7 @@ postList.addEventListener("click", async (event) => {
 
   if (event.target.classList.contains("comment-post")) {
     const postId = event.target.dataset.id;
+
     const commentForm = document.querySelector(
       `#comment-form-${postId}`
     );
@@ -315,6 +478,7 @@ postList.addEventListener("click", async (event) => {
       console.error(error);
     }
 
+
     return;
   }
 
@@ -326,6 +490,7 @@ postList.addEventListener("click", async (event) => {
 
     try {
       const response = await fetch("/api/posts");
+
       const posts = await response.json();
 
       const post = posts.find((item) => item.id === postId);
@@ -344,6 +509,7 @@ postList.addEventListener("click", async (event) => {
         top: 0,
         behavior: "smooth"
       });
+
     } catch (error) {
       console.error(error);
     }
@@ -367,6 +533,7 @@ postList.addEventListener("click", async (event) => {
       }
 
       await loadPosts();
+
     } catch (error) {
       console.error(error);
     }
@@ -374,7 +541,7 @@ postList.addEventListener("click", async (event) => {
 });
 
 
-// INITIAL LOAD
+// LOAD USER PROFILE
 
 async function loadUserProfile(username) {
   try {
@@ -418,10 +585,14 @@ async function loadUserProfile(username) {
       editProfileButton.style.display = "none";
       profileForm.classList.remove("active");
     }
+
   } catch (error) {
     console.error(error);
   }
 }
+
+
+// DISCOVER
 
 async function loadDiscoverResults(searchTerm = "") {
   try {
@@ -501,6 +672,7 @@ async function loadDiscoverResults(searchTerm = "") {
         }
       </div>
     `;
+
   } catch (error) {
     discoverResults.innerHTML =
       "<p>Unable to load Discover.</p>";
@@ -508,6 +680,9 @@ async function loadDiscoverResults(searchTerm = "") {
     console.error(error);
   }
 }
+
+
+// DISCOVER BUTTON
 
 discoverButton.addEventListener("click", async () => {
   feed.style.display = "none";
@@ -519,9 +694,15 @@ discoverButton.addEventListener("click", async () => {
   await loadDiscoverResults();
 });
 
+
+// DISCOVER SEARCH
+
 discoverSearch.addEventListener("input", () => {
   loadDiscoverResults(discoverSearch.value);
 });
+
+
+// DISCOVER USER CLICK
 
 discoverResults.addEventListener("click", async (event) => {
   if (!event.target.classList.contains("discover-user")) {
@@ -536,6 +717,9 @@ discoverResults.addEventListener("click", async (event) => {
   profileView.classList.add("active");
 });
 
+
+// PROFILE BUTTON
+
 profileButton.addEventListener("click", async () => {
   await loadUserProfile("@mikas");
 
@@ -544,11 +728,17 @@ profileButton.addEventListener("click", async () => {
   profileView.classList.add("active");
 });
 
+
+// HOME BUTTON
+
 homeButton.addEventListener("click", () => {
   profileView.classList.remove("active");
   discoverView.classList.remove("active");
   feed.style.display = "";
 });
+
+
+// EDIT PROFILE BUTTON
 
 editProfileButton.addEventListener("click", () => {
   editName.value = profileName.textContent;
@@ -559,10 +749,16 @@ editProfileButton.addEventListener("click", () => {
   editProfileButton.style.display = "none";
 });
 
+
+// CANCEL PROFILE EDIT
+
 cancelProfileEdit.addEventListener("click", () => {
   profileForm.classList.remove("active");
   editProfileButton.style.display = "";
 });
+
+
+// SAVE PROFILE
 
 profileForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -596,10 +792,14 @@ profileForm.addEventListener("submit", async (event) => {
     editProfileButton.style.display = "";
 
     await loadUserProfile("@mikas");
+
   } catch (error) {
     console.error(error);
   }
 });
+
+
+// INITIAL LOAD
 
 loadPosts();
 loadUserProfile("@mikas");
